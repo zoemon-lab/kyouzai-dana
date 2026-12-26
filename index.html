@@ -195,7 +195,7 @@ function demo(){const M=(title,unit,kind,loc,tags,uses,note='')=>({id:uid(),titl
 function defaults(){return {v:1,items:demo(),q:'',f:{unit:'',kind:'',only:''},sort:'recent'}}
 let S=defaults();
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)S={...defaults(),...j}}catch(e){}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('保存できませんでした')}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('保存できませんでした')}}
 // 年度（4月はじまり）
 const fy=d=>{const x=parseD(d);return x.getMonth()>=3?x.getFullYear():x.getFullYear()-1};
 const thisFY=()=>fy(ymd(new Date()));
@@ -243,7 +243,7 @@ async function edit(it){const isNew=!it;it=it||{id:uid(),title:'',unit:S.f.unit|
 const ACT={
   add(){edit(null)},
   exp(){download(`教材の棚_${ymd(new Date())}.json`,JSON.stringify({app:'kyouzai-dana',items:S.items}))},
-  async imp(){const f=await pickFile('.json');if(!f)return;try{const j=JSON.parsef.text;if(j.app!=='kyouzai-dana')throw 0;const ids=new Set(S.items.map(i=>i.id));let n=0;j.items.forEach(i=>{if(!ids.has(i.id)){S.items.push(i);n++}});save();render();toast(`${n}件 足しました`)}catch(e){toast('読みこめませんでした')}},
+  async imp(){const f=await pickFile('.json');if(!f)return;try{const j=JSON.parse(f.text);if(j.app!=='kyouzai-dana')throw 0;const ids=new Set(S.items.map(i=>i.id));let n=0;j.items.forEach(i=>{if(!ids.has(i.id)){S.items.push(i);n++}});render();save()&&toast(`${n}件 足しました`)}catch(e){toast('読みこめませんでした')}},
   csv(){downloadCSV('教材の棚.csv',[['題','単元','種類','場所','タグ','使った回数','前回','平均★','メモ'],...S.items.map(i=>[i.title,i.unit,KINDS[i.kind]?.[0]||'',i.loc,(i.tags||[]).join(' '),i.uses.length,last(i),avg(i)?avg(i).toFixed(1):'',i.note])])}};
 document.addEventListener('click',e=>{const f=e.target.closest('[data-fav]');if(f){const it=S.items.find(i=>i.id===f.dataset.fav);it.fav=!it.fav;save();render();return}
   const u=e.target.closest('[data-use]');if(u){useDlg(S.items.find(i=>i.id===u.dataset.use));return}
