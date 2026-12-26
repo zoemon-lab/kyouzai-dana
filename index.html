@@ -207,20 +207,24 @@ function list(){const q=S.q.trim().toLowerCase();let a=S.items.filter(i=>(!S.f.u
   if(S.f.only==='fav')a=a.filter(i=>i.fav);if(S.f.only==='notyet')a=a.filter(i=>!i.uses.some(u=>fy(u.d)===thisFY()));if(S.f.only==='never')a=a.filter(i=>!i.uses.length);
   const so={recent:(x,y)=>last(y).localeCompare(last(x)),star:(x,y)=>avg(y)-avg(x),unit:(x,y)=>(x.unit||'').localeCompare(y.unit||'','ja',{numeric:true})||x.title.localeCompare(y.title,'ja'),new:(x,y)=>y.at-x.at}[S.sort];return a.sort(so)}
 const stars=n=>n?`<span class="stars">${'★'.repeat(Math.round(n))}${'☆'.repeat(5-Math.round(n))}</span>`:'<span class="muted">—</span>';
+const cntT=L=>`${L.length} / ${S.items.length}件`;
+const shelfHTML=L=>L.map(it=>{const [kn,kc]=KINDS[it.kind]||KINDS.other;const lu=last(it);const us=it.uses.slice().sort((a,b)=>b.d.localeCompare(a.d));return `<div class="it" style="--k:${kc}"><div class="tt"><span>${esc(it.title)}</span><span class="fav" data-fav="${it.id}">${it.fav?'★':'☆'}</span></div>
+     <div class="small"><span class="tg" style="border-color:${kc};color:${kc}">${kn}</span> ${esc(it.unit||'')} ${(it.tags||[]).map(t=>`<span class="tg">${esc(t)}</span>`).join(' ')}</div>
+     ${it.loc?`<div class="loc">📁 ${isURL(it.loc)?`<a href="${esc(it.loc)}" target="_blank" rel="noopener">${esc(it.loc)}</a>`:esc(it.loc)}<button class="btn sm ghost" data-copy="${it.id}" title="場所をコピー">⧉</button></div>`:''}
+     ${it.note?`<div class="small" style="background:#fef3c7;color:#713f12;border-radius:8px;padding:3px 7px">📝 ${esc(it.note)}</div>`:''}
+     <div class="small">${stars(avg(it))}　${it.uses.length}回${lu?`・前回 ${jpD(lu)}`:''}</div>
+     ${us.length?`<div class="uses">${us.slice(0,2).map(u=>`<div>${jpD(u.d)} ${esc(u.cls||'')} ${u.r?'★'+u.r:''} ${esc(u.m||'')}</div>`).join('')}${us.length>2?`<div class="muted">ほか${us.length-2}回</div>`:''}</div>`:''}
+     <div class="row" style="margin-top:4px"><button class="btn sm main" data-use="${it.id}">今日使った</button><button class="btn sm ghost" data-ed="${it.id}">編集・記録</button></div></div>`}).join('')||'<div class="empty">ありません</div>';
+// 結果の所だけ書きかえる（入力らんを作り直すと、かな漢字の変換がとぎれるため）
+function upList(){const h=$('#shelf');if(!h)return;const L=list();$('#fn').textContent=cntT(L);h.innerHTML=shelfHTML(L)}
 function render(){$('#tabs').innerHTML='';$('#hdrR').innerHTML='';const L=list();const ny=S.items.filter(i=>!i.uses.some(u=>fy(u.d)===thisFY())).length;
   $('#main').innerHTML=`<div class="card"><div class="row"><input class="inp" id="q" placeholder="さがす（題・場所・メモ・タグ）" value="${esc(S.q)}" style="flex:1;min-width:160px">
     <select class="inp" data-f="unit"><option value="">単元：すべて</option>${units().map(u=>`<option ${S.f.unit===u?'selected':''}>${esc(u)}</option>`).join('')}</select>
     <select class="inp" data-f="kind"><option value="">種類：すべて</option>${Object.entries(KINDS).map(([k,[n]])=>`<option value="${k}" ${S.f.kind===k?'selected':''}>${n}</option>`).join('')}</select>
     <select class="inp" data-f="only"><option value="">すべて</option><option value="fav" ${S.f.only==='fav'?'selected':''}>☆お気に入り</option><option value="notyet" ${S.f.only==='notyet'?'selected':''}>今年度まだ使っていない（${ny}）</option><option value="never" ${S.f.only==='never'?'selected':''}>一度も使っていない</option></select>
     <select class="inp" id="sort">${[['recent','最近使った順'],['star','反応がよい順'],['unit','単元順'],['new','登録が新しい順']].map(([k,n])=>`<option value="${k}" ${S.sort===k?'selected':''}>${n}</option>`).join('')}</select></div>
-   <div class="row" style="margin-top:8px"><button class="btn main" data-act="add">＋ 教材を登録</button><span class="small muted">${L.length} / ${S.items.length}件</span><span style="margin-left:auto"></span><button class="btn sm ghost" data-act="exp">書き出す</button><button class="btn sm ghost" data-act="imp">読む</button><button class="btn sm ghost" data-act="csv">CSV</button></div></div>
-   <div class="shelf">${L.map(it=>{const [kn,kc]=KINDS[it.kind]||KINDS.other;const lu=last(it);const us=it.uses.slice().sort((a,b)=>b.d.localeCompare(a.d));return `<div class="it" style="--k:${kc}"><div class="tt"><span>${esc(it.title)}</span><span class="fav" data-fav="${it.id}">${it.fav?'★':'☆'}</span></div>
-     <div class="small"><span class="tg" style="border-color:${kc};color:${kc}">${kn}</span> ${esc(it.unit||'')} ${(it.tags||[]).map(t=>`<span class="tg">${esc(t)}</span>`).join(' ')}</div>
-     ${it.loc?`<div class="loc">📁 ${isURL(it.loc)?`<a href="${esc(it.loc)}" target="_blank" rel="noopener">${esc(it.loc)}</a>`:esc(it.loc)}<button class="btn sm ghost" data-copy="${it.id}" title="場所をコピー">⧉</button></div>`:''}
-     ${it.note?`<div class="small" style="background:#fef3c7;color:#713f12;border-radius:8px;padding:3px 7px">📝 ${esc(it.note)}</div>`:''}
-     <div class="small">${stars(avg(it))}　${it.uses.length}回${lu?`・前回 ${jpD(lu)}`:''}</div>
-     ${us.length?`<div class="uses">${us.slice(0,2).map(u=>`<div>${jpD(u.d)} ${esc(u.cls||'')} ${u.r?'★'+u.r:''} ${esc(u.m||'')}</div>`).join('')}${us.length>2?`<div class="muted">ほか${us.length-2}回</div>`:''}</div>`:''}
-     <div class="row" style="margin-top:4px"><button class="btn sm main" data-use="${it.id}">今日使った</button><button class="btn sm ghost" data-ed="${it.id}">編集・記録</button></div></div>`}).join('')||'<div class="empty">ありません</div>'}</div>`}
+   <div class="row" style="margin-top:8px"><button class="btn main" data-act="add">＋ 教材を登録</button><span class="small muted" id="fn">${cntT(L)}</span><span style="margin-left:auto"></span><button class="btn sm ghost" data-act="exp">書き出す</button><button class="btn sm ghost" data-act="imp">読む</button><button class="btn sm ghost" data-act="csv">CSV</button></div></div>
+   <div class="shelf" id="shelf">${shelfHTML(L)}</div>`}
 async function useDlg(it){let r0=4;const cls=[...new Set(S.items.flatMap(i=>i.uses.map(u=>u.cls)).filter(Boolean))];
   const r=await dialogOpen(`「${esc(it.title)}」を使った`,`<div class="grid2"><label class="fld"><span>日</span><input class="inp" type="date" name="d" value="${ymd(new Date())}"></label><label class="fld"><span>クラス</span><input class="inp" name="cls" list="cl" value="${esc(cls[0]||'')}"><datalist id="cl">${cls.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label></div>
     <div class="lbl">反応</div><div id="stR">${[1,2,3,4,5].map(n=>`<span class="st ${n<=r0?'on':''}" data-st="${n}">★</span>`).join('')}</div><input type="hidden" name="r" value="${r0}">
@@ -246,7 +250,7 @@ document.addEventListener('click',e=>{const f=e.target.closest('[data-fav]');if(
   const ed=e.target.closest('[data-ed]');if(ed){edit(S.items.find(i=>i.id===ed.dataset.ed));return}
   const cp=e.target.closest('[data-copy]');if(cp){const it=S.items.find(i=>i.id===cp.dataset.copy);navigator.clipboard?.writeText(it.loc).then(()=>toast('場所をコピーしました'),()=>toast('コピーできませんでした'));return}
   const a=e.target.closest('[data-act]');if(a&&ACT[a.dataset.act]&&!a.closest('dialog'))ACT[a.dataset.act](a)});
-let tmr;document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;clearTimeout(tmr);tmr=setTimeout(()=>{render();const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)},250)}});
+let tmr;document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;clearTimeout(tmr);tmr=setTimeout(upList,250)}});
 document.addEventListener('change',e=>{const el=e.target;if(el.dataset.f){S.f[el.dataset.f]=el.value;save();render();return}if(el.id==='sort'){S.sort=el.value;save();render()}});
 $('#logo').onclick=()=>{S.q='';S.f={unit:'',kind:'',only:''};render()};
 load();render();registerSW();
