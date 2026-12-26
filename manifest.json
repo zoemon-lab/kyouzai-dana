@@ -1,0 +1,27 @@
+{
+  "name": "キョウザイダナ｜教材の棚",
+  "short_name": "キョウザイダナ",
+  "description": "プリント・スライド・動画・テストなど、作った教材のファイルの場所やURL、単元、タグをまとめて登録。使うたびに「今日使った」とクラス・反応（★）・ひとことを残せば、次に同じ単元を教えるとき「どれが良かったか」がすぐわかります。単元ごとの一覧",
+  "id": "/kyouzai-dana/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f8",
+  "theme_color": "#92400e",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
